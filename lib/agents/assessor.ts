@@ -1,4 +1,4 @@
-import { chat, MAIN_MODEL } from "@/lib/groq";
+import { chat, MAIN_MODEL, FAST_MODEL } from "@/lib/groq";
 import type { ParsedData, Message, SkillScore, AssessmentState } from "@/lib/types";
 
 const ASSESSOR_SYSTEM = `You are a senior technical interviewer conducting a skill proficiency assessment.
@@ -133,7 +133,7 @@ async function generateQuestion(context: string): Promise<string> {
       { role: "system", content: ASSESSOR_SYSTEM },
       { role: "user", content: context },
     ],
-    { model: MAIN_MODEL, temperature: 0.6, max_tokens: 256 }
+    { model: FAST_MODEL, temperature: 0.6, max_tokens: 200 }
   );
 }
 
@@ -155,7 +155,7 @@ Write ONLY the transition + question. No extra commentary.`;
       { role: "system", content: ASSESSOR_SYSTEM },
       { role: "user", content: prompt },
     ],
-    { model: MAIN_MODEL, temperature: 0.5, max_tokens: 200 }
+    { model: FAST_MODEL, temperature: 0.5, max_tokens: 150 }
   );
 }
 

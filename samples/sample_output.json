@@ -1,0 +1,182 @@
+{
+  "parsed_input": {
+    "jd": {
+      "role": "Artificial Intelligence Engineer",
+      "domain": "AI/ML",
+      "required_skills": [
+        { "name": "Python", "importance": "critical" },
+        { "name": "Statistical analysis", "importance": "critical" },
+        { "name": "Algorithmic models", "importance": "critical" },
+        { "name": "Linear algebra", "importance": "critical" },
+        { "name": "Probability", "importance": "critical" },
+        { "name": "Deep learning", "importance": "critical" },
+        { "name": "AI/ML frameworks", "importance": "important" },
+        { "name": "Big data sets", "importance": "important" },
+        { "name": "Data streams", "importance": "important" },
+        { "name": "Communication skills", "importance": "important" }
+      ]
+    },
+    "resume": {
+      "name": "Vishesh Mahesh Jain",
+      "current_role": "Computer Engineering Student",
+      "total_experience": "1 year freelance",
+      "candidate_skills": [
+        { "name": "Deep learning", "claimed_level": "intermediate", "evidence": "Used in Adaptive Study Coach project with RL agent" },
+        { "name": "Reinforcement learning", "claimed_level": "intermediate", "evidence": "Custom RL agent built for Adaptive Study Coach" },
+        { "name": "React", "claimed_level": "advanced", "evidence": "6 client websites, Collabrid project" },
+        { "name": "Node.js", "claimed_level": "intermediate", "evidence": "Used across multiple full-stack projects" },
+        { "name": "Python", "claimed_level": "intermediate", "evidence": "Hate Speech Detection System with Flask" }
+      ],
+      "notable_projects": [
+        "Adaptive Study Coach — RL-based personalised learning platform",
+        "Collabrid — Real-time collaborative whiteboard (200+ users)",
+        "Hate Speech Detection — NLP classifier, 87% accuracy"
+      ]
+    }
+  },
+  "assessment_scores": [
+    {
+      "skill": "Python",
+      "score": 2,
+      "actual_level": "beginner",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "significant",
+      "evidence": "Candidate was unable to describe Python usage in any project. Despite listing Python on resume, demonstrated no working knowledge during assessment."
+    },
+    {
+      "skill": "Statistical analysis",
+      "score": 2,
+      "actual_level": "beginner",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "significant",
+      "evidence": "Candidate mentioned TF-IDF in passing but could not explain statistical concepts or apply them to practical scenarios like concept drift."
+    },
+    {
+      "skill": "Algorithmic models",
+      "score": 6,
+      "actual_level": "working proficiency",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "minor",
+      "evidence": "Candidate demonstrated use of logistic regression in the Hate Speech Detection project and understood basic model evaluation."
+    },
+    {
+      "skill": "Linear algebra",
+      "score": 2,
+      "actual_level": "beginner",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "significant",
+      "evidence": "Candidate recalled a basic algebraic identity but showed no knowledge of vectors, matrices, or linear transformations."
+    },
+    {
+      "skill": "Probability",
+      "score": 4,
+      "actual_level": "beginner",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "moderate",
+      "evidence": "Candidate understood P(A) + P(not A) = 1 but could not go deeper into distributions, Bayes theorem, or applied probability."
+    },
+    {
+      "skill": "Deep learning",
+      "score": 6,
+      "actual_level": "intermediate",
+      "claimed_level": "intermediate",
+      "required_importance": "critical",
+      "gap": "minor",
+      "evidence": "Candidate explained backpropagation and forward pass clearly. Struggled with deployment on resource-constrained devices, indicating gap in applied experience."
+    }
+  ],
+  "learning_plan": {
+    "candidate_name": "Vishesh Mahesh Jain",
+    "target_role": "Artificial Intelligence Engineer",
+    "overall_readiness_score": 60,
+    "readiness_label": "Needs 4-6 months of focused prep",
+    "critical_gaps": ["Python", "Statistical analysis", "Linear algebra", "Probability"],
+    "strengths": [
+      "Reinforcement Learning — built a custom RL agent",
+      "Deep learning fundamentals — understands backpropagation",
+      "Full-stack development with React and Node.js",
+      "Real project experience with NLP (hate speech detection)",
+      "Strong foundation in applied ML through projects"
+    ],
+    "total_estimated_weeks": 24,
+    "recommended_focus_order": [
+      "Python", "Statistical analysis", "Linear algebra",
+      "Probability", "Machine learning", "AI/ML frameworks"
+    ],
+    "skill_plans": [
+      {
+        "skill": "Python",
+        "priority": 1,
+        "current_score": 2,
+        "target_score": 8,
+        "estimated_weeks": 8,
+        "weekly_hours": 10,
+        "is_adjacent": false,
+        "adjacent_from": [],
+        "milestones": [
+          "Week 1: syntax, data types, control flow",
+          "Week 2: functions, OOP, list comprehensions",
+          "Week 4: NumPy, Pandas, file I/O",
+          "Week 8: Build a CLI ML pipeline project"
+        ],
+        "resources": [
+          {
+            "title": "Python Official Tutorial",
+            "type": "documentation",
+            "url": "https://docs.python.org/3/tutorial/",
+            "platform": "Official Docs",
+            "estimated_hours": 8,
+            "free": true
+          },
+          {
+            "title": "Python for Everybody – Coursera",
+            "type": "course",
+            "url": "https://www.coursera.org/specializations/python",
+            "platform": "Coursera",
+            "estimated_hours": 20,
+            "free": false
+          }
+        ]
+      },
+      {
+        "skill": "Linear algebra",
+        "priority": 2,
+        "current_score": 2,
+        "target_score": 8,
+        "estimated_weeks": 6,
+        "weekly_hours": 8,
+        "is_adjacent": false,
+        "adjacent_from": [],
+        "milestones": [
+          "Week 1: vectors and vector operations",
+          "Week 2: matrices and matrix multiplication",
+          "Week 3: linear transformations",
+          "Week 6: eigenvalues, PCA — apply to ML context"
+        ],
+        "resources": [
+          {
+            "title": "Essence of Linear Algebra – 3Blue1Brown",
+            "type": "video",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "platform": "YouTube",
+            "estimated_hours": 4,
+            "free": true
+          },
+          {
+            "title": "Linear Algebra – Khan Academy",
+            "type": "tutorial",
+            "url": "https://www.khanacademy.org/math/linear-algebra",
+            "platform": "Khan Academy",
+            "estimated_hours": 20,
+            "free": true
+          }
+        ]
+      }
+    ]
+  }
+}

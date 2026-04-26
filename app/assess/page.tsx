@@ -89,11 +89,15 @@ export default function AssessPage() {
   const fetchNextQuestion = useCallback(async (currentState: AssessmentState) => {
     setLoading(true);
     try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25000); // 25s client timeout
       const res = await fetch("/api/assess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(currentState),
+        signal: controller.signal,
       });
+      clearTimeout(timeout);
       const data = await res.json();
 
       const currentSkill = currentState.skills_to_assess[currentState.current_skill_index];
@@ -130,8 +134,14 @@ export default function AssessPage() {
 
       setMessages((prev) => [...prev, newMsg]);
       setState({ ...newState, conversation: [...newState.conversation, newMsg] });
-    } catch {
-      setMessages((prev) => [...prev, { role: "assistant", content: "Sorry, something went wrong. Please try again." }]);
+    } catch (err: unknown) {
+      const isTimeout = err instanceof Error && err.name === "AbortError";
+      setMessages((prev) => [...prev, {
+        role: "assistant",
+        content: isTimeout
+          ? "The request timed out — the AI is under load. Please type anything and send to retry."
+          : "Sorry, something went wrong. Please type anything and send to retry.",
+      }]);
     } finally {
       setLoading(false);
     }

@@ -1,0 +1,39 @@
+Vishesh Mahesh Jain
+Mumbai, India | vishesh@example.com | github.com/vishesh-247
+
+EDUCATION
+B.E. Computer Engineering — Currently Pursuing
+CGPA: 8.2/10
+
+SKILLS
+Languages: JavaScript, TypeScript, C++
+Frontend: React.js, Next.js, Tailwind CSS
+Backend: Node.js, Express.js
+AI/ML: Deep Learning, Reinforcement Learning, NLP, TensorFlow (basic)
+Tools: Git, GitHub, Figma, VS Code
+
+PROJECTS
+
+Adaptive Study Coach (2025)
+- AI-powered personalised learning platform using reinforcement learning to adapt content difficulty based on student performance
+- Built with React, Node.js, and a custom RL agent that models learner knowledge state
+- Improved simulated learning outcomes by 34% over static curriculum
+
+Collabrid (2024)
+- Real-time collaborative whiteboard and project management tool
+- Full-stack application with React frontend, Node.js/Express backend, WebSocket-based live sync
+- Used by 200+ students across 3 colleges for group project coordination
+
+Hate Speech Detection System (2024)
+- NLP-based classifier to detect hate speech in social media posts
+- Used logistic regression and TF-IDF vectorization on a 50,000 tweet dataset
+- Achieved 87% accuracy; built REST API with Flask for model serving
+
+EXPERIENCE
+Freelance Web Developer (2023–Present)
+- Built and deployed 6 client websites using React and Next.js
+- Integrated payment gateways, authentication, and third-party APIs
+
+ACHIEVEMENTS
+- Winner, College Hackathon 2024 — AI Track
+- Open source contributor — 3 merged PRs on developer tools repos
