@@ -220,6 +220,11 @@ export default function Home() {
         </div>
 
         <p className="text-xs text-white/30 mt-6">Takes 5–10 minutes · No account required · Free</p>
+
+        <footer className="mt-10 text-center text-xs text-white/20 space-y-1">
+          <p>Built by <span className="text-white/40 font-medium">Vishesh Mahesh Jain</span> · Catalyst AI Hackathon 2026 · deccan.ai</p>
+          <p>Powered by Groq · llama-3.3-70b-versatile</p>
+        </footer>
       </main>
     </div>
   );
