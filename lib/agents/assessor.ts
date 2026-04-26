@@ -133,7 +133,7 @@ async function generateQuestion(context: string): Promise<string> {
       { role: "system", content: ASSESSOR_SYSTEM },
       { role: "user", content: context },
     ],
-    { model: FAST_MODEL, temperature: 0.6, max_tokens: 200 }
+    { model: MAIN_MODEL, temperature: 0.6, max_tokens: 200 }
   );
 }
 
@@ -155,7 +155,7 @@ Write ONLY the transition + question. No extra commentary.`;
       { role: "system", content: ASSESSOR_SYSTEM },
       { role: "user", content: prompt },
     ],
-    { model: FAST_MODEL, temperature: 0.5, max_tokens: 150 }
+    { model: MAIN_MODEL, temperature: 0.5, max_tokens: 150 }
   );
 }
 
