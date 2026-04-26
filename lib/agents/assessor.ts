@@ -60,8 +60,15 @@ export async function getNextAssessorMessage(state: AssessmentState): Promise<{
     (s) => s.name.toLowerCase() === currentSkill.toLowerCase()
   );
 
-  // After 2-3 questions on current skill, score it and move on
-  const shouldScore = questions_asked_for_current_skill >= 2;
+  // Adaptive scoring: score early if answers are clearly weak, go up to 3 questions if strong
+  const lastUserMsg = [...conversation].reverse().find((m) => m.role === "user")?.content ?? "";
+  const isWeakAnswer =
+    lastUserMsg.length < 25 ||
+    /\b(idk|i don't know|don't know|i do not know|can't|cannot|i can't|i cannot|not sure|unsure|never used|never heard|no idea|i have no|no experience|haven't used|have not used)\b/i.test(lastUserMsg) ||
+    /^(no|nope|nothing|none|idk|skip|na|n\/a)\.?$/i.test(lastUserMsg.trim());
+  const shouldScore =
+    questions_asked_for_current_skill >= 3 ||
+    (questions_asked_for_current_skill >= 1 && isWeakAnswer);
 
   if (shouldScore) {
     const score = await scoreSkill(currentSkill, requiredSkillInfo?.importance ?? "important", candidateSkillInfo?.claimed_level ?? "intermediate", conversation, parsed);
@@ -232,5 +239,5 @@ This isn't a quiz — just a conversation. Answer honestly and share real exampl
 
 We'll cover: ${skills.join(", ")}.
 
-Let's start with the first skill. ${parsed.jd.domain ? `Given your background in ${parsed.jd.domain}:` : ""}`;
+Let's begin — I'll ask you about each skill one at a time.`;
 }

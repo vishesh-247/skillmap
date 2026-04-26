@@ -1,5 +1,11 @@
-import { chat, FAST_MODEL } from "@/lib/groq";
+import { chat, FAST_MODEL, MAIN_MODEL } from "@/lib/groq";
 import type { ParsedData } from "@/lib/types";
+
+// Free tier: 6000 TPM. Keep inputs well under ~3000 chars to leave room for prompt + output.
+const MAX_INPUT_CHARS = 3000;
+function trim(text: string) {
+  return text.length > MAX_INPUT_CHARS ? text.slice(0, MAX_INPUT_CHARS) + "\n[truncated]" : text;
+}
 
 const JD_SYSTEM = `You are an expert technical recruiter. Extract structured information from a Job Description.
 Return ONLY valid JSON. Be thorough - extract ALL mentioned skills, tools, frameworks, methodologies.
@@ -31,14 +37,14 @@ export async function parseJobDescription(jdText: string): Promise<ParsedData["j
 }
 
 Job Description:
-${jdText}`;
+${trim(jdText)}`;
 
   const raw = await chat(
     [
       { role: "system", content: JD_SYSTEM },
       { role: "user", content: prompt },
     ],
-    { model: FAST_MODEL, json: true, temperature: 0.1 }
+    { model: MAIN_MODEL, json: true, temperature: 0.1, max_tokens: 1024 }
   );
 
   return JSON.parse(raw) as ParsedData["jd"];
@@ -63,14 +69,14 @@ export async function parseResume(resumeText: string): Promise<ParsedData["resum
 }
 
 Resume:
-${resumeText}`;
+${trim(resumeText)}`;
 
   const raw = await chat(
     [
       { role: "system", content: RESUME_SYSTEM },
       { role: "user", content: prompt },
     ],
-    { model: FAST_MODEL, json: true, temperature: 0.1 }
+    { model: MAIN_MODEL, json: true, temperature: 0.1, max_tokens: 1024 }
   );
 
   return JSON.parse(raw) as ParsedData["resume"];

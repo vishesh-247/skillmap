@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Loader2, Target, CheckCircle2, Circle } from "lucide-react";
+import { Send, Loader2, Target, CheckCircle2, Circle, SkipForward } from "lucide-react";
 import type { AssessmentState, Message, SkillScore, ParsedData } from "@/lib/types";
+
+const MAX_CHARS = 1000;
 
 function SkillBadge({ skill, status }: { skill: string; status: "pending" | "active" | "done" }) {
   return (
@@ -41,8 +43,13 @@ export default function AssessPage() {
   const [generatingPlan, setGeneratingPlan] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
+    // Guard against React StrictMode double-invocation
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
     const parsedData = sessionStorage.getItem("skillmap_parsed");
     const skillsData = sessionStorage.getItem("skillmap_skills");
     const openingMsg = sessionStorage.getItem("skillmap_opening");
@@ -68,11 +75,10 @@ export default function AssessPage() {
     };
     setState(initialState);
 
-    const openingWithQuestion = openingMsg;
-    setMessages([{ role: "assistant", content: openingWithQuestion, skill: s[0] }]);
+    setMessages([{ role: "assistant", content: openingMsg, skill: s[0] }]);
 
-    // Get first question
-    fetchNextQuestion({ ...initialState, conversation: [{ role: "assistant", content: openingWithQuestion }] });
+    // Fetch the first question
+    fetchNextQuestion({ ...initialState, conversation: [{ role: "assistant", content: openingMsg }] });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -134,7 +140,8 @@ export default function AssessPage() {
   async function handleSend() {
     if (!input.trim() || loading || !state) return;
 
-    const userMsg: Message = { role: "user", content: input.trim(), skill: state.skills_to_assess[state.current_skill_index] };
+    const trimmedInput = input.trim().slice(0, MAX_CHARS);
+    const userMsg: Message = { role: "user", content: trimmedInput, skill: state.skills_to_assess[state.current_skill_index] };
     const newConversation = [...state.conversation, ...messages.slice(-1), userMsg];
     const newState: AssessmentState = {
       ...state,
@@ -148,6 +155,21 @@ export default function AssessPage() {
     await fetchNextQuestion(newState);
   }
 
+  async function handleSkip() {
+    if (!state || loading) return;
+    const currentSkill = state.skills_to_assess[state.current_skill_index];
+    const skipMsg: Message = { role: "user", content: "I'd like to skip this skill.", skill: currentSkill };
+    // Force questions_asked to 3 so the assessor immediately scores and moves on
+    const skipState: AssessmentState = {
+      ...state,
+      conversation: [...state.conversation, skipMsg],
+      questions_asked_for_current_skill: 3,
+    };
+    setMessages((prev) => [...prev, skipMsg]);
+    setState(skipState);
+    await fetchNextQuestion(skipState);
+  }
+
   function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -157,6 +179,10 @@ export default function AssessPage() {
 
   const currentSkillIndex = state?.current_skill_index ?? 0;
   const completedSkills = state?.scores.map((s) => s.skill) ?? [];
+  const currentSkillName = skills[currentSkillIndex] ?? "";
+  const questionNum = (state?.questions_asked_for_current_skill ?? 0) + 1;
+  const charsLeft = MAX_CHARS - input.length;
+  const showCharWarning = input.length > 700;
 
   if (generatingPlan) {
     return (
@@ -179,6 +205,24 @@ export default function AssessPage() {
           <span className="text-white/40 text-sm ml-2">
             Assessing for <span className="text-white/70">{parsed.jd.role}</span>
           </span>
+        )}
+
+        {/* Overall progress indicator */}
+        {skills.length > 0 && state?.phase !== "complete" && (
+          <div className="ml-auto flex items-center gap-3">
+            <span className="text-xs text-white/40">
+              Skill <span className="text-white/70 font-medium">{Math.min(currentSkillIndex + 1, skills.length)}</span>
+              <span className="text-white/30"> of </span>
+              <span className="text-white/70 font-medium">{skills.length}</span>
+            </span>
+            {/* Mini progress bar */}
+            <div className="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-violet-500 rounded-full transition-all duration-500"
+                style={{ width: `${(completedSkills.length / skills.length) * 100}%` }}
+              />
+            </div>
+          </div>
         )}
       </div>
 
@@ -246,16 +290,33 @@ export default function AssessPage() {
           {/* Input */}
           {state?.phase !== "complete" && (
             <div className="border-t border-white/10 pt-4">
+              {/* Current skill + question progress label */}
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-white/35">
+                  <span className="text-violet-400 font-medium">{currentSkillName}</span>
+                  {" · "}Question <span className="text-white/60">{Math.min(questionNum, 3)}</span> of <span className="text-white/60">3</span>
+                </span>
+                <button
+                  onClick={handleSkip}
+                  disabled={loading}
+                  className="flex items-center gap-1 text-xs text-white/30 hover:text-white/60 transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
+                >
+                  <SkipForward className="w-3 h-3" />
+                  Skip skill
+                </button>
+              </div>
+
               <div className="flex gap-3 items-end bg-white/5 border border-white/10 rounded-2xl p-3 focus-within:border-violet-500/40 transition-colors">
                 <textarea
                   ref={inputRef}
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => setInput(e.target.value.slice(0, MAX_CHARS))}
                   onKeyDown={handleKeyDown}
                   placeholder="Share your experience..."
                   rows={2}
                   className="flex-1 bg-transparent text-sm text-white/90 placeholder-white/25 resize-none focus:outline-none leading-relaxed"
                   disabled={loading}
+                  maxLength={MAX_CHARS}
                 />
                 <button
                   onClick={handleSend}
@@ -265,7 +326,15 @@ export default function AssessPage() {
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-xs text-white/25 mt-2 text-center">Enter to send · Shift+Enter for new line</p>
+
+              <div className="flex items-center justify-between mt-2">
+                <p className="text-xs text-white/25">Enter to send · Shift+Enter for new line</p>
+                {showCharWarning && (
+                  <span className={`text-xs tabular-nums ${charsLeft < 50 ? "text-red-400" : "text-white/35"}`}>
+                    {charsLeft} left
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>

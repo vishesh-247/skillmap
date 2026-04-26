@@ -1,5 +1,6 @@
 import { chat, MAIN_MODEL } from "@/lib/groq";
 import type { ParsedData, SkillScore, LearningPlan } from "@/lib/types";
+import { getCuratedResources, getSearchUrl } from "@/lib/resources";
 
 const PLANNER_SYSTEM = `You are a senior learning architect and career coach specializing in technical skill development.
 You create highly personalised, realistic learning plans with curated real resources.
@@ -122,5 +123,21 @@ IMPORTANT:
     { model: MAIN_MODEL, json: true, temperature: 0.3, max_tokens: 4096 }
   );
 
-  return JSON.parse(raw) as LearningPlan;
+  const plan = JSON.parse(raw) as LearningPlan;
+
+  // Replace LLM-hallucinated resource URLs with curated verified ones
+  for (const skillPlan of plan.skill_plans) {
+    const curated = getCuratedResources(skillPlan.skill);
+    if (curated && curated.length > 0) {
+      skillPlan.resources = curated;
+    } else {
+      // Fallback: replace hallucinated URLs with real search URLs that always work
+      skillPlan.resources = skillPlan.resources.map((r) => ({
+        ...r,
+        url: getSearchUrl(skillPlan.skill, r.type),
+      }));
+    }
+  }
+
+  return plan;
 }

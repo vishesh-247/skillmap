@@ -9,19 +9,32 @@ export default function Home() {
   const [jdText, setJdText] = useState("");
   const [resumeText, setResumeText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState<"jd" | "resume" | null>(null);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState<"jd" | "resume">("jd");
   const jdFileRef = useRef<HTMLInputElement>(null);
   const resumeFileRef = useRef<HTMLInputElement>(null);
 
   async function handleFileUpload(file: File, type: "jd" | "resume") {
-    const formData = new FormData();
-    formData.append("file", file);
-    const res = await fetch("/api/extract-text", { method: "POST", body: formData });
-    if (res.ok) {
-      const { text } = await res.json();
+    setUploading(type);
+    setError("");
+    try {
+      let text = "";
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        // Parse PDF client-side using pdfjs-dist — fast, no server needed
+        const { extractTextFromPDF } = await import("@/lib/pdf-client");
+        text = await extractTextFromPDF(file);
+      } else {
+        // Read .txt files directly in browser
+        text = await file.text();
+      }
+      if (!text.trim()) throw new Error("File appears to be empty");
       if (type === "jd") setJdText(text);
       else setResumeText(text);
+    } catch (e) {
+      setError(`Failed to read file: ${(e as Error).message}`);
+    } finally {
+      setUploading(null);
     }
   }
 
@@ -128,10 +141,11 @@ export default function Home() {
                   <label className="text-sm text-white/60">Paste the job description</label>
                   <button
                     onClick={() => jdFileRef.current?.click()}
-                    className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 transition-colors"
+                    disabled={uploading === "jd"}
+                    className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 transition-colors disabled:opacity-50"
                   >
-                    <Upload className="w-3.5 h-3.5" />
-                    Upload PDF/TXT
+                    {uploading === "jd" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploading === "jd" ? "Extracting..." : "Upload PDF/TXT"}
                   </button>
                 </div>
                 <input ref={jdFileRef} type="file" accept=".pdf,.txt" className="hidden"
@@ -154,10 +168,11 @@ export default function Home() {
                   <label className="text-sm text-white/60">Paste your resume</label>
                   <button
                     onClick={() => resumeFileRef.current?.click()}
-                    className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 transition-colors"
+                    disabled={uploading === "resume"}
+                    className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 transition-colors disabled:opacity-50"
                   >
-                    <Upload className="w-3.5 h-3.5" />
-                    Upload PDF/TXT
+                    {uploading === "resume" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploading === "resume" ? "Extracting..." : "Upload PDF/TXT"}
                   </button>
                 </div>
                 <input ref={resumeFileRef} type="file" accept=".pdf,.txt" className="hidden"

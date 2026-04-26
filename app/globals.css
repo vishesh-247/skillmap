@@ -23,3 +23,74 @@ body {
 ::-webkit-scrollbar-track { background: #111118; }
 ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* ============================================================
+   PRINT / PDF EXPORT STYLES
+   The app uses a dark theme with rgba-white text (text-white/X)
+   which is invisible on white paper. These overrides fix that.
+   ============================================================ */
+@media print {
+  /* Hide interactive UI elements */
+  .no-print { display: none !important; }
+
+  /* Base reset */
+  html, body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 12pt;
+  }
+
+  /* Enable color printing for score bars */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* All Tailwind white-opacity text variants → dark */
+  [class*="text-white"] {
+    color: #1a1a1a !important;
+  }
+
+  /* Keep semantic score colors (dark enough to read on white) */
+  [class*="text-green"] { color: #15803d !important; }
+  [class*="text-yellow"] { color: #92400e !important; }
+  [class*="text-orange"] { color: #c2410c !important; }
+  [class*="text-red"]    { color: #b91c1c !important; }
+  [class*="text-violet"] { color: #5b21b6 !important; }
+
+  /* White-opacity backgrounds → subtle gray */
+  [class*="bg-white"] {
+    background-color: #f3f4f6 !important;
+  }
+
+  /* Whole-page background */
+  [class*="bg-gradient"],
+  [class*="from-violet"],
+  [class*="from-indigo"] {
+    background: #f5f3ff !important;
+  }
+
+  /* Solid colored section backgrounds → tinted light */
+  [class*="bg-green-500/"] { background-color: #f0fdf4 !important; }
+  [class*="bg-red-500/"]   { background-color: #fef2f2 !important; }
+  [class*="bg-violet-600/"],
+  [class*="bg-violet-500/"] { background-color: #f5f3ff !important; }
+
+  /* Keep score bar fill colors */
+  .bg-green-500  { background-color: #22c55e !important; }
+  .bg-yellow-500 { background-color: #eab308 !important; }
+  .bg-red-500    { background-color: #ef4444 !important; }
+  .bg-violet-500 { background-color: #8b5cf6 !important; }
+
+  /* Borders: white-opacity → visible gray */
+  [class*="border-white"]  { border-color: #d1d5db !important; }
+  [class*="border-green"]  { border-color: #86efac !important; }
+  [class*="border-red"]    { border-color: #fca5a5 !important; }
+  [class*="border-violet"] { border-color: #c4b5fd !important; }
+
+  /* Avoid breaking cards across pages */
+  .rounded-xl, .rounded-2xl { page-break-inside: avoid; }
+
+  /* Page margin */
+  @page { margin: 1.5cm; }
+}
