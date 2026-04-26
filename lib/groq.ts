@@ -4,7 +4,7 @@ export const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
-export const MAIN_MODEL = "llama-3.1-8b-instant";
+export const MAIN_MODEL = "llama-3.3-70b-versatile";
 export const FAST_MODEL = "llama-3.1-8b-instant";
 
 // Extract JSON from a response even if the model adds reasoning text around it
